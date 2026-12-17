@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Restaurant POS</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#14213d;--mute:#667085;--line:#dde2e8;--acc:#d1344b;--ok:#2f7d5b;--warn:#e9a23b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1624;--card:#18223a;--ink:#eef1f6;--mute:#9aa6bd;--line:#2a3652;--acc:#ff6b81;--ok:#4fc08d;--warn:#f2b552}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.4 Inter,system-ui,sans-serif}
+h1,h2,h3,.num{font-family:'Bricolage Grotesque',Inter,system-ui,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--ink);color:var(--bg);flex-wrap:wrap}
+header h1{font-size:20px;margin:0;flex:1;min-width:140px;cursor:pointer}
+nav{display:flex;gap:6px}
+nav button{background:transparent;color:inherit;border:1px solid #ffffff44;border-radius:8px;padding:7px 14px;font:inherit;cursor:pointer}
+nav button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+main{padding:16px;max-width:1100px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.tbl{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;min-height:96px;text-align:left;color:var(--ink);font:inherit}
+.tbl b{font:700 22px 'Bricolage Grotesque',sans-serif;display:block}
+.tbl.run{border-color:var(--warn)}.tbl.bill{border-color:var(--ok)}
+.tbl small{color:var(--mute)}
+.legend{display:flex;gap:14px;margin:0 0 14px;color:var(--mute);font-size:13px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:var(--line)}
+.panel{display:grid;grid-template-columns:1fr 340px;gap:16px}
+@media(max-width:800px){.panel{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:10px 0}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:99px;padding:5px 12px;white-space:nowrap;cursor:pointer;font:inherit}
+.chip.on{background:var(--ink);color:var(--bg)}
+input,select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit;width:100%}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.item{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px;text-align:left;cursor:pointer;font:inherit}
+.item small{display:block;color:var(--mute)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.qty button{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:11px 14px;font:600 15px Inter,sans-serif;cursor:pointer}
+.btn.alt{background:var(--ink);color:var(--bg)}.btn.ok{background:var(--ok)}
+.btns{display:flex;gap:8px;margin-top:12px}.btns .btn{flex:1}
+.tot{display:flex;justify-content:space-between;color:var(--mute);padding:2px 0}.tot.g{color:var(--ink);font:700 20px 'Bricolage Grotesque',sans-serif;padding-top:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.kpi b{font:700 26px 'Bricolage Grotesque',sans-serif;display:block}.kpi span{color:var(--mute);font-size:13px}
+.bar{height:8px;background:var(--acc);border-radius:4px;margin-top:3px}
+.ov{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.slip{background:#fff;color:#111;width:300px;max-width:100%;padding:16px;font:13px/1.5 ui-monospace,Menlo,monospace;border-radius:6px}
+.slip hr{border:0;border-top:1px dashed #888}.slip .r{display:flex;justify-content:space-between}
+@media print{body *{visibility:hidden}.slip,.slip *{visibility:visible}.slip{position:absolute;left:0;top:0}}
+.x{background:none;border:0;color:var(--acc);cursor:pointer;font-size:18px}
+.add{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;margin-bottom:12px}
+@media(max-width:600px){.add{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<header><h1 id="rn" title="Tap to rename"></h1>
+<nav><button data-v="tables">Tables</button><button data-v="menu">Menu</button><button data-v="reports">Reports</button></nav></header>
+<main id="app"></main><div id="modal"></div>
+<script>
+const GST=0.05, K='rpos2';
+const INFO={addr:'Best Hotel RaanWada Restaurant, At Bhose, Panchgani-Mahabaleshwar Main Road, near Velocity, Indian Oil Petrol Pump, Tal. Mahabaleshwar, Panchgani, Maharashtra 412805',ph:'9765063615, 9356912259'};
+const RAW=`Non Veg Soup|Chicken Clear Soup~120;Chicken Hot & Sour Soup~150;Chicken Manchow Soup~150;Paya Soup (Mutton)~150
+Non Veg Starter|Chicken Lollypop~260;Chicken Lollypop Masala~280;Chicken Chilli (Dry)~280;Chicken Manchurian (Dry)~280;Chicken 65~270;Chicken Crispy~260;Chicken Sukka~240;Chicken Koliwada~220;Mutton Sukka~280;Mutton Koliwada~300;Prawns Koliwada~340
+Tandoor Special (Non Veg)|Chicken Raan~399/499;Mutton Raan~1999;Chicken Tandoori~350/560;Chicken Tikka~350;Chicken Banjara Tikka~350;Chicken Malai Kabab~380;Chicken Reshmi Kabab~350;Chicken Hariyali Kabab~380;Chicken Pahadi Kabab~380;Chicken Seekh Kabab~380;Chicken Tangdi Kabab~380;Chicken Shole Kabab~350;Chicken Angara Kabab~380;Tandoori Pomfret~450
+Egg Special|Egg Curry~150;Egg Masala~150;Boiled Egg~50
+Chicken Curries|Chicken Curry~260;Chicken Kadhai~280;Chicken Tikka Masala~300;Chicken Punjabi~300;Chicken Bhuna~280;Chicken Tawa~320;Chicken Moghlai~300;Chicken Kolhapuri~290;Chicken Angara~280;Chicken Lasuni~340;Chicken Aslam~350;Chicken Murg Maratha~370;Butter Chicken Portion~300;Chicken Corma Masala~320;Chicken Hariyali Masala~300;Chicken Handi~450/700;Chicken Malvani~450/800;Butter Chicken Handi~500/900
+Mutton Curries|Mutton Masala~350;Mutton Curry~300;Mutton Kolhapuri~320;Mutton Moglai~340;Mutton Fry~300;Mutton Angara~320;Mutton Lasooni~340;Mutton Handi~600/1100;Mutton Malvani~650/1200
+Thali Special|Chicken Thali~250;Spl. Chicken Thali~320;Chicken Thali (Sukka, Curry, Roti, Rice)~300;Kombadi Vade Thali~350;Mutton Thali~400;Spl. Mutton Thali~450;Egg Thali~260;Sumai Thali~450;Prawns Thali~400;Bangada Thali~400;Pomfret Thali~460;Ran. Spl. Fish Thali~500
+Raan Spl. Fish Food|Surmai Tawa Fry~0;Surmai Curry~0;Surmai Rava Fry~0;Bangada Tawa Fry~0;Bangada Rava Fry~0;Bangada Curry~0;Prawns Masala~0;Prawns Tawa Masala~0;Pomfret Tawa Fry~0;Pomfret Rava Fry~0;Prawns Koliwada (Fish)~0;Prawns Rava Fry~0;Surmai Koliwada~0;Pomfret Koliwada~0;Prawns Tawa Fry~0
+Biryani Special|Egg Biryani~250;Chicken Biryani~280;Chicken Tikka Biryani~320;Prawns Biryani~350;Chicken Dum Biryani~300;Chicken Hydr. Biryani~400;Mutton Biryani~320;Mutton Dum Biryani~400;Mutton Hydr. Biryani~500;Ran Spl. Chicken Dum Biryani~350
+Roti / Nan|Tandoori Roti~30;Butter Roti~35;Chapati~25;Butter Chapati~30;Jwari Bhakri~35;Rice Bhakri~35;Bajari Bhakri~40;Plain Nan~50;Kulcha~55;Butter Kulcha~50;Garlic Nan~60;Butter Garlic Nan~70;Cheese Garlic Nan~80;Butter Cheese Garlic Nan~90;Kombadi Vade (4 Pc)~150
+Breakfast & Drinks|Poha~60;Upma~70;Sheera~70;Misal~100;Onion Pakoda~100;Puri Bhaji~120;Pav~10;Mineral Water~25;Soda~80;Butter Milk Masala~60;Butter Milk Plain~50;Solkadi~80;Curd Portion~80;Lassi~80;Soft Drinks~50;Cold Coffee~80;Coffee~30;Tea~20;Bournvita~60;Milk~30;French Fry~135;Maggi~60;Masala Maggi~85;Egg Maggi~100;Chass / Jeera Chass~60;Strawberry With Cream~200
+Veg Soup|Veg Hot & Sour Soup~140;Veg Manchow Soup~140;Veg Sweet Corn Soup~150;Tomato Soup~140
+Veg Starter|Veg Manchow Dry~260;Paneer Chilli Dry~280;Veg Crispy~250;Harabhra Kabab~300;Mashroom Chilli~320;Paneer Koliwada~280;Paneer 65~260;Chana Garlic Fry~180
+Tandoor Special (Veg)|Paneer Tikka~300;Mushroom Tikka~350;Paneer Banjara Tikka~300;Veg Seekh Kabab~300;Paneer Malai Tikka~300
+Papad & Salad|Roasted Papad~30;Fry Papad~30;Masala Papad~50;Green Salad~100;Veg Raita~100
+Main Course (Veg)|Chana Masala~260;Aloo Mutter~240;Akkha Masoor~240;Jeera Aloo~200;Aloo Palak~230;Veg Kolhapuri~280;Veg Maratha~280;Veg Makhanwala~260;Mix Veg~280;Baingan Masala~260;Baingan Bharta~300;Kaju Masala~300;Kaju Curry~280;Kaju Paneer Masala~300;Shev Bhaji~200;Veg Kadai~260;Bhendi Masala~260;Bhendi Fry~240;Veg Handi~300/500;Pithala Portion~180
+Paneer|Paneer Masala~260;Paneer Korma~280;Palak Paneer~280;Paneer Mutter Masala~250;Paneer Bhurji~300;Paneer Butter Masala~260;Paneer Tikka Masala~300;Paneer Punjabi~320;Paneer Kadai~280;Paneer Makhanwala~280;Paneer Kolhapuri~300;Shai Paneer~280;Mush. Paneer Masala~340;Mushroom Masala~320;Paneer Handi~300/550;Paneer Pasand~320;Paneer Takatak~320
+Raan Special (Veg)|Malai Koftha~350;Paneer Peshwai~350;Veg Peshwai~350;Veg Tawa Bhaji~380;Paneer Maharaja~340;Veg Maharaja~330;Veg Diwani Handi~350
+Dal Khajana|Dal Fry~150;Dal Tadka~180;Dal Kolhapuri~300;Dal Moglai~320;Dal Makhani~350
+Rice|Steam Rice~80/140;Jeera Rice~100/160;Biryani Rice~120/180;Veg Biryani~280;Veg Pulav~260;Greenpeas Pulav~280;Dal Khichadi~220;Curd Rice~240;Veg Hydrabadi Biryani~250;Paneer Pulav~280
+Veg Thali|Veg Thali (2 Chapati, Dal, Bhaji, Curd, Rice, Salad)~200;Veg Spl. Thali~250`;
+const MENU0=[];{let id=1;RAW.split('\n').forEach(l=>{const[c,s]=l.split('|');s.split(';').forEach(x=>{const[n,p]=x.split('~'),ps=p.split('/');ps.forEach((v,k)=>MENU0.push({id:id++,name:ps.length>1?n+(k?' (F)':' (H)'):n,cat:c,price:+v}))})})}
+function infoHtml(){const d=new Date(),m=d.getHours()*60+d.getMinutes(),open=(m>=660&&m<960)||m>=1140;
+ return `<div class="box" style="margin-top:16px"><b>${open?'<span style="color:var(--ok)">Open now</span>':'<span style="color:var(--acc)">Closed now</span>'}</b> · 11 AM to 4 PM and 7 PM to 12 AM<br>Call for parcel: ${INFO.ph}<br><small style="color:var(--mute)">${INFO.addr}</small></div>`}
+const defMenu=[["Paneer Tikka","Starters",260],["Veg Spring Roll","Starters",180],["Tomato Soup","Starters",120],["Paneer Butter Masala","Mains",290],["Dal Makhani","Mains",240],["Veg Biryani","Mains",260],["Butter Naan","Breads",50],["Tandoori Roti","Breads",30],["Gulab Jamun","Desserts",90],["Masala Chai","Drinks",40],["Fresh Lime Soda","Drinks",70]].map((m,i)=>({id:i+1,name:m[0],cat:m[1],price:m[2]}));
+let S={name:'Raanwada Family Restaurant',menu:MENU0,orders:{},sales:[],next:1,tables:8};
+try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+let view='tables',cur=null,cat='All',q='';
+const $=s=>document.querySelector(s),inr=n=>'₹'+(Math.round(n*100)/100).toLocaleString('en-IN');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function calc(o){const sub=o.items.reduce((a,i)=>a+i.price*i.qty,0),d=Math.min(o.disc||0,sub),tx=o.gst===false?0:(sub-d)*GST;return{sub,d,tx,tot:Math.round(sub-d+tx)}}
+function render(){
+ $('#rn').textContent=S.name;document.title=S.name+' POS';
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view&&!cur));
+ $('#app').innerHTML=cur?order():view==='tables'?tables():view==='menu'?menu():reports();
+}
+const lbl=k=>String(k)[0]==='P'?'Parcel '+String(k).slice(1):'Table '+k;
+function imp(){show('<b>Paste WhatsApp order</b><br><textarea id="wm" rows="8" style="width:100%;margin-top:8px" placeholder="Paste the full order message here"></textarea><div class="btns" style="margin-top:8px"><button class="btn ok" style="padding:8px" onclick="doImp()">Create parcel order</button></div>')}
+function doImp(){const t=$('#wm').value,its=[],miss=[];let cust='',note='';
+ t.split('\n').forEach(l=>{let m;if(m=l.match(/^Name:\s*(.+)/i))cust=m[1].trim();else if(m=l.match(/^Note:\s*(.+)/i))note=m[1].trim();else if(m=l.match(/^\d+\.\s+(.+?)\s+x(\d+)/)){const d=S.menu.find(x=>x.name.toLowerCase()===m[1].trim().toLowerCase());d?its.push({id:d.id,name:d.name,price:d.price,qty:+m[2],sent:0}):miss.push(m[1])}});
+ if(!its.length){alert('No dishes found. Paste the full order message.');return}
+ its.forEach(i=>{if(!i.price){i.price=+prompt("Today's rate for "+i.name+" (₹)")||0}});
+ S.pn=(S.pn||0)+1;S.orders['P'+S.pn]={items:its,disc:0,cust:cust+(note?' ('+note+')':'')};save();$('#modal').innerHTML='';render();
+ if(miss.length)alert('Not found in menu: '+miss.join(', '))}
+function tables(){let h='<div class="legend"><span><i class="dot"></i>Free</span><span><i class="dot" style="background:var(--warn)"></i>Running</span><span><i class="dot" style="background:var(--ok)"></i>Bill printed</span></div><div class="grid">';
+ for(let t=1;t<=S.tables;t++){const o=S.orders[t],c=o?calc(o):0;
+ h+=`<button class="tbl ${o?(o.billed?'bill':'run'):''}" onclick="openT(${t})"><b>T${t}</b><small>${o?inr(c.tot)+' · '+o.items.length+' items':'Free'}</small></button>`}
+ h+=Object.keys(S.orders).filter(k=>k[0]==='P').map(k=>{const o=S.orders[k],c=calc(o);return `<button class="tbl ${o.billed?'bill':'run'}" onclick="openT('${k}')"><b>${k}</b><small>${esc(o.cust||'Parcel')} · ${inr(c.tot)}</small></button>`}).join('');return h+'</div><div class="btns"><button class="btn alt" onclick="imp()">Import WhatsApp order</button></div>'+infoHtml()}
+function openT(t){cur=t;S.orders[t]=S.orders[t]||{items:[],disc:0};cat='All';q='';render()}
+function closeT(){const o=S.orders[cur];if(o&&!o.items.length)delete S.orders[cur];cur=null;save();render()}
+function order(){const o=S.orders[cur],c=calc(o),cats=['All',...new Set(S.menu.map(m=>m.cat))];
+ const list=S.menu.filter(m=>(cat==='All'||m.cat===cat)&&m.name.toLowerCase().includes(q.toLowerCase()));
+ return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><button class="btn alt" onclick="closeT()">Back</button><h2 style="margin:0">${lbl(cur)}${S.orders[cur].cust?' · '+esc(S.orders[cur].cust):''}</h2></div>
+ <div class="panel"><div class="box"><input placeholder="Search dishes" value="${esc(q)}" oninput="q=this.value;renderItems()">
+ <div class="chips">${cats.map(c=>`<button class="chip ${c===cat?'on':''}" onclick="cat='${c}';render()">${c}</button>`).join('')}</div>
+ <div class="items" id="items">${itemsHtml(list)}</div></div>
+ <div class="box"><h3 style="margin:0 0 6px">Current order</h3>
+ ${o.items.length?o.items.map((i,x)=>`<div class="row"><div>${esc(i.name)}<small style="display:block;color:var(--mute)">${inr(i.price)}${i.sent>=i.qty?' · sent to kitchen':''}</small></div><div class="qty"><button onclick="qty(${x},-1)">−</button> ${i.qty} <button onclick="qty(${x},1)">+</button></div></div>`).join(''):'<p style="color:var(--mute)">No items yet. Tap a dish to add it.</p>'}
+ <div style="margin-top:10px"><div class="tot"><span>Subtotal</span><span>${inr(c.sub)}</span></div>
+ <div class="tot"><span>Discount (₹)</span><input type="number" min="0" style="width:90px;padding:4px" value="${o.disc||''}" onchange="S.orders[cur].disc=+this.value;save();render()"></div>
+ <label class="tot" style="cursor:pointer"><span>Add GST (5%)</span><input type="checkbox" style="width:22px;height:22px" ${o.gst===false?'':'checked'} onchange="S.orders[cur].gst=this.checked;save();render()"></label>${o.gst===false?'':`<div class="tot"><span>CGST 2.5%</span><span>${inr(c.tx/2)}</span></div><div class="tot"><span>SGST 2.5%</span><span>${inr(c.tx/2)}</span></div>`}
+ <div class="tot g"><span>Total</span><span>${inr(c.tot)}</span></div></div>
+ <div class="btns"><button class="btn alt" onclick="kot()">Print KOT</button><button class="btn" onclick="bill()">Bill &amp; settle</button></div></div></div>`}
+function itemsHtml(l){return l.map(m=>`<button class="item" onclick="add(${m.id})">${esc(m.name)}<small>${m.price?inr(m.price):'Market rate'}</small></button>`).join('')||'<p style="color:var(--mute)">No dishes match.</p>'}
+function renderItems(){const l=S.menu.filter(m=>(cat==='All'||m.cat===cat)&&m.name.toLowerCase().includes(q.toLowerCase()));$('#items').innerHTML=itemsHtml(l)}
+function add(id){const o=S.orders[cur],m=S.menu.find(x=>x.id===id),e=o.items.find(i=>i.id===id);if(!m.price){const p=+prompt("Today's rate for "+m.name+" (₹)");if(!p)return;m.price=p;}e?e.qty++:o.items.push({id,name:m.name,price:m.price,qty:1,sent:0});o.billed=false;save();render()}
+function qty(x,d){const o=S.orders[cur],i=o.items[x];i.qty+=d;if(i.qty<=0)o.items.splice(x,1);else i.sent=Math.min(i.sent,i.qty);save();render()}
+function show(html){$('#modal').innerHTML=`<div class="ov" onclick="if(event.target===this)hide()"><div><div class="slip">${html}</div><div class="btns"><button class="btn alt" onclick="hide()">Close</button><button class="btn" onclick="window.print()">Print</button></div></div></div>`}
+function hide(){$('#modal').innerHTML='';render()}
+function kot(){const o=S.orders[cur],n=o.items.filter(i=>i.qty>i.sent);if(!n.length){alert('No new items to send.');return}
+ show(`<b>KOT · ${lbl(cur)}</b><br>${new Date().toLocaleString('en-IN')}<hr>${n.map(i=>`<div class="r"><span>${esc(i.name)}</span><span>x${i.qty-i.sent}</span></div>`).join('')}<hr>`);
+ n.forEach(i=>i.sent=i.qty);save()}
+function bill(){const o=S.orders[cur];if(!o.items.length){alert('Add items before billing.');return}
+ o.billed=true;save();const c=calc(o),no='INV'+String(S.next).padStart(4,'0');
+ show(`<div style="text-align:center"><b>${esc(S.name)}</b><br>${esc(INFO.addr)}<br>Ph: ${INFO.ph}<br>${o.gst===false?'Bill':'Tax invoice'}</div><hr>${no} · ${lbl(cur)}<br>${new Date().toLocaleString('en-IN')}<hr>
+ ${o.items.map(i=>`<div class="r"><span>${esc(i.name)} x${i.qty}</span><span>${inr(i.price*i.qty)}</span></div>`).join('')}<hr>
+ <div class="r"><span>Subtotal</span><span>${inr(c.sub)}</span></div>${c.d?`<div class="r"><span>Discount</span><span>-${inr(c.d)}</span></div>`:''}
+ ${o.gst===false?'':`<div class="r"><span>CGST 2.5%</span><span>${inr(c.tx/2)}</span></div><div class="r"><span>SGST 2.5%</span><span>${inr(c.tx/2)}</span></div>`}
+ <hr><div class="r"><b>Total</b><b>${inr(c.tot)}</b></div><hr><div style="text-align:center">Thank you, visit again</div>
+ <div class="btns" style="margin-top:10px" id="pay"></div>`);
+ $('#pay').innerHTML=['Cash','UPI','Card'].map(p=>`<button class="btn ok" style="padding:8px;font-size:13px" onclick="settle('${p}')">${p}</button>`).join('')}
+function settle(p){const o=S.orders[cur],c=calc(o);
+ S.sales.push({no:'INV'+String(S.next++).padStart(4,'0'),t:cur,ts:Date.now(),pay:p,sub:c.sub,tax:c.tx,tot:c.tot,items:o.items.map(i=>({n:i.name,q:i.qty,a:i.price*i.qty}))});
+ delete S.orders[cur];cur=null;save();$('#modal').innerHTML='';render()}
+function menu(){return `<div class="box"><h3 style="margin-top:0">Add a dish</h3><div class="add"><input id="mn" placeholder="Dish name"><input id="mc" placeholder="Category"><input id="mp" type="number" placeholder="Price ₹"><button class="btn" onclick="addDish()">Add dish</button></div>
+ ${S.menu.map(m=>`<div class="row"><div>${esc(m.name)}<small style="display:block;color:var(--mute)">${esc(m.cat)}</small></div><div>${inr(m.price)} <button class="x" title="Remove" onclick="delDish(${m.id})">✕</button></div></div>`).join('')}</div>`}
+function addDish(){const n=$('#mn').value.trim(),c=$('#mc').value.trim()||'Mains',p=+$('#mp').value;if(!n||!p){alert('Enter a dish name and a price.');return}
+ S.menu.push({id:Date.now(),name:n,cat:c,price:p});save();render()}
+function delDish(id){S.menu=S.menu.filter(m=>m.id!==id);save();render()}
+function reports(){const d=new Date().toDateString(),td=S.sales.filter(s=>new Date(s.ts).toDateString()===d);
+ const rev=td.reduce((a,s)=>a+s.tot,0),tax=td.reduce((a,s)=>a+s.tax,0),top={},pay={};
+ td.forEach(s=>{pay[s.pay]=(pay[s.pay]||0)+s.tot;s.items.forEach(i=>top[i.n]=(top[i.n]||0)+i.q)});
+ const tl=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,6),mx=tl[0]?tl[0][1]:1;
+ return `<div class="kpis"><div class="box kpi"><b>${inr(rev)}</b><span>Sales today</span></div><div class="box kpi"><b>${td.length}</b><span>Bills today</span></div><div class="box kpi"><b>${inr(td.length?rev/td.length:0)}</b><span>Average bill</span></div><div class="box kpi"><b>${inr(tax)}</b><span>GST collected</span></div></div>
+ <div class="panel" style="grid-template-columns:1fr 1fr"><div class="box"><h3 style="margin-top:0">Top dishes</h3>${tl.length?tl.map(([n,q])=>`<div>${esc(n)} <small style="color:var(--mute)">${q} sold</small><div class="bar" style="width:${q/mx*100}%"></div></div>`).join(''):'<p style="color:var(--mute)">Settle a bill to see your best sellers.</p>'}
+ <h3>Payment split</h3>${Object.entries(pay).map(([k,v])=>`<div class="tot"><span>${k}</span><span>${inr(v)}</span></div>`).join('')||'<p style="color:var(--mute)">No payments yet.</p>'}</div>
+ <div class="box"><h3 style="margin-top:0">Recent bills</h3>${S.sales.slice(-8).reverse().map(s=>`<div class="row"><span>${s.no} · ${String(s.t)[0]==='P'?s.t:'T'+s.t}</span><span>${inr(s.tot)} <small style="color:var(--mute)">${s.pay}</small></span></div>`).join('')||'<p style="color:var(--mute)">No bills yet.</p>'}
+ ${S.sales.length?'<button class="btn alt" style="margin-top:10px" onclick="if(confirm(\'Clear all sales data?\')){S.sales=[];save();render()}">Clear sales</button>':''}</div></div>`}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;cur=null;render()});
+$('#rn').onclick=()=>{const n=prompt('Restaurant name',S.name);if(n){S.name=n;save();render()}};
+render();
+</script></body></html>
