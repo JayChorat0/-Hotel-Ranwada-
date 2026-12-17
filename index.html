@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Raanwada Family Restaurant - Menu</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff9e3;--card:#fff;--ink:#2a1020;--mute:#7a6670;--line:#ecdfb8;--brand:#7b1e50;--on:#fff;--veg:#2f7d5b;--nv:#c0392b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1c0f18;--card:#2a1824;--ink:#f6ecd9;--mute:#b9a3ae;--line:#43283a;--brand:#d86aa5;--on:#1c0f18;--veg:#4fc08d;--nv:#ff7b6b}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.4 Inter,system-ui,sans-serif;padding-bottom:90px}
+h1,h2,h3{font-family:'Bricolage Grotesque',Inter,system-ui,sans-serif;margin:0}
+.top{background:var(--brand);color:var(--on);padding:16px}
+.top h1{font-size:24px}.top p{margin:4px 0 0;opacity:.9;font-size:13px}
+.act{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.act a{background:var(--on);color:var(--brand);text-decoration:none;border-radius:99px;padding:7px 14px;font-weight:600;font-size:13px}
+.wrap{max-width:720px;margin:auto;padding:0 14px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:10px 0;z-index:3}
+input,textarea{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:5px 12px;white-space:nowrap;cursor:pointer;font:inherit}
+.chip.on{background:var(--brand);color:var(--on);border-color:var(--brand)}
+h2{font-size:18px;margin:18px 0 6px}
+.it{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.it b{font-weight:600}.it small{display:block;color:var(--mute)}
+.sq{display:inline-block;width:12px;height:12px;border:2px solid var(--veg);border-radius:3px;margin-right:6px;position:relative;vertical-align:-1px}
+.sq::after{content:"";position:absolute;inset:2px;border-radius:50%;background:var(--veg)}
+.sq.nv{border-color:var(--nv)}.sq.nv::after{background:var(--nv)}
+.add{border:1.5px solid var(--brand);background:transparent;color:var(--brand);border-radius:8px;padding:6px 16px;font:600 14px Inter,sans-serif;cursor:pointer}
+.st{display:flex;align-items:center;gap:10px;background:var(--brand);color:var(--on);border-radius:8px;padding:4px 8px}
+.st button{background:none;border:0;color:inherit;font-size:18px;cursor:pointer;width:22px}
+.cart{position:fixed;left:0;right:0;bottom:0;background:var(--brand);color:var(--on);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:center;cursor:pointer;z-index:4;font-weight:600}
+.sheet{position:fixed;inset:0;background:#0009;z-index:6;display:flex;align-items:flex-end}
+.sh{background:var(--bg);width:100%;max-height:88%;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-width:720px;margin:auto}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.send{display:block;text-align:center;background:#1fa855;color:#fff;text-decoration:none;border-radius:12px;padding:13px;font:600 16px Inter,sans-serif;margin-top:12px}
+.foot{color:var(--mute);font-size:13px;margin:22px 0}
+</style></head><body>
+<div class="top"><div class="wrap" style="padding:0"><h1>Raanwada Family Restaurant</h1><p id="st"></p>
+<div class="act"><a href="tel:+919765063615">Call</a><a href="https://www.google.com/maps/search/?api=1&query=Best+Hotel+RaanWada+Restaurant+Bhose+Panchgani" target="_blank" rel="noopener">Directions</a></div></div></div>
+<div class="wrap"><div class="bar"><input id="q" placeholder="Search dishes, e.g. biryani" oninput="q=this.value;draw()">
+<div class="chips" id="vf"></div><div class="chips" id="cf"></div></div>
+<div id="list"></div>
+<div class="foot">Prices in ₹. GST as applicable is added at billing. Fish rates change daily and are confirmed when you order.<br>Parcel: 9765063615, 9356912259<br>Best Hotel RaanWada Restaurant, At Bhose, Panchgani-Mahabaleshwar Main Road, near Velocity, Indian Oil Petrol Pump, Tal. Mahabaleshwar, Panchgani, Maharashtra 412805</div></div>
+<div id="cb"></div><div id="sheet"></div>
+<script>
+const WA='919765063615';
+const RAW=`Non Veg Soup|Chicken Clear Soup~120;Chicken Hot & Sour Soup~150;Chicken Manchow Soup~150;Paya Soup (Mutton)~150
+Non Veg Starter|Chicken Lollypop~260;Chicken Lollypop Masala~280;Chicken Chilli (Dry)~280;Chicken Manchurian (Dry)~280;Chicken 65~270;Chicken Crispy~260;Chicken Sukka~240;Chicken Koliwada~220;Mutton Sukka~280;Mutton Koliwada~300;Prawns Koliwada~340
+Tandoor Special (Non Veg)|Chicken Raan~399/499;Mutton Raan~1999;Chicken Tandoori~350/560;Chicken Tikka~350;Chicken Banjara Tikka~350;Chicken Malai Kabab~380;Chicken Reshmi Kabab~350;Chicken Hariyali Kabab~380;Chicken Pahadi Kabab~380;Chicken Seekh Kabab~380;Chicken Tangdi Kabab~380;Chicken Shole Kabab~350;Chicken Angara Kabab~380;Tandoori Pomfret~450
+Egg Special|Egg Curry~150;Egg Masala~150;Boiled Egg~50
+Chicken Curries|Chicken Curry~260;Chicken Kadhai~280;Chicken Tikka Masala~300;Chicken Punjabi~300;Chicken Bhuna~280;Chicken Tawa~320;Chicken Moghlai~300;Chicken Kolhapuri~290;Chicken Angara~280;Chicken Lasuni~340;Chicken Aslam~350;Chicken Murg Maratha~370;Butter Chicken Portion~300;Chicken Corma Masala~320;Chicken Hariyali Masala~300;Chicken Handi~450/700;Chicken Malvani~450/800;Butter Chicken Handi~500/900
+Mutton Curries|Mutton Masala~350;Mutton Curry~300;Mutton Kolhapuri~320;Mutton Moglai~340;Mutton Fry~300;Mutton Angara~320;Mutton Lasooni~340;Mutton Handi~600/1100;Mutton Malvani~650/1200
+Thali Special|Chicken Thali~250;Spl. Chicken Thali~320;Chicken Thali (Sukka, Curry, Roti, Rice)~300;Kombadi Vade Thali~350;Mutton Thali~400;Spl. Mutton Thali~450;Egg Thali~260;Sumai Thali~450;Prawns Thali~400;Bangada Thali~400;Pomfret Thali~460;Ran. Spl. Fish Thali~500
+Raan Spl. Fish Food|Surmai Tawa Fry~0;Surmai Curry~0;Surmai Rava Fry~0;Bangada Tawa Fry~0;Bangada Rava Fry~0;Bangada Curry~0;Prawns Masala~0;Prawns Tawa Masala~0;Pomfret Tawa Fry~0;Pomfret Rava Fry~0;Prawns Koliwada (Fish)~0;Prawns Rava Fry~0;Surmai Koliwada~0;Pomfret Koliwada~0;Prawns Tawa Fry~0
+Biryani Special|Egg Biryani~250;Chicken Biryani~280;Chicken Tikka Biryani~320;Prawns Biryani~350;Chicken Dum Biryani~300;Chicken Hydr. Biryani~400;Mutton Biryani~320;Mutton Dum Biryani~400;Mutton Hydr. Biryani~500;Ran Spl. Chicken Dum Biryani~350
+Roti / Nan|Tandoori Roti~30;Butter Roti~35;Chapati~25;Butter Chapati~30;Jwari Bhakri~35;Rice Bhakri~35;Bajari Bhakri~40;Plain Nan~50;Kulcha~55;Butter Kulcha~50;Garlic Nan~60;Butter Garlic Nan~70;Cheese Garlic Nan~80;Butter Cheese Garlic Nan~90;Kombadi Vade (4 Pc)~150
+Breakfast & Drinks|Poha~60;Upma~70;Sheera~70;Misal~100;Onion Pakoda~100;Puri Bhaji~120;Pav~10;Mineral Water~25;Soda~80;Butter Milk Masala~60;Butter Milk Plain~50;Solkadi~80;Curd Portion~80;Lassi~80;Soft Drinks~50;Cold Coffee~80;Coffee~30;Tea~20;Bournvita~60;Milk~30;French Fry~135;Maggi~60;Masala Maggi~85;Egg Maggi~100;Chass / Jeera Chass~60;Strawberry With Cream~200
+Veg Soup|Veg Hot & Sour Soup~140;Veg Manchow Soup~140;Veg Sweet Corn Soup~150;Tomato Soup~140
+Veg Starter|Veg Manchow Dry~260;Paneer Chilli Dry~280;Veg Crispy~250;Harabhra Kabab~300;Mashroom Chilli~320;Paneer Koliwada~280;Paneer 65~260;Chana Garlic Fry~180
+Tandoor Special (Veg)|Paneer Tikka~300;Mushroom Tikka~350;Paneer Banjara Tikka~300;Veg Seekh Kabab~300;Paneer Malai Tikka~300
+Papad & Salad|Roasted Papad~30;Fry Papad~30;Masala Papad~50;Green Salad~100;Veg Raita~100
+Main Course (Veg)|Chana Masala~260;Aloo Mutter~240;Akkha Masoor~240;Jeera Aloo~200;Aloo Palak~230;Veg Kolhapuri~280;Veg Maratha~280;Veg Makhanwala~260;Mix Veg~280;Baingan Masala~260;Baingan Bharta~300;Kaju Masala~300;Kaju Curry~280;Kaju Paneer Masala~300;Shev Bhaji~200;Veg Kadai~260;Bhendi Masala~260;Bhendi Fry~240;Veg Handi~300/500;Pithala Portion~180
+Paneer|Paneer Masala~260;Paneer Korma~280;Palak Paneer~280;Paneer Mutter Masala~250;Paneer Bhurji~300;Paneer Butter Masala~260;Paneer Tikka Masala~300;Paneer Punjabi~320;Paneer Kadai~280;Paneer Makhanwala~280;Paneer Kolhapuri~300;Shai Paneer~280;Mush. Paneer Masala~340;Mushroom Masala~320;Paneer Handi~300/550;Paneer Pasand~320;Paneer Takatak~320
+Raan Special (Veg)|Malai Koftha~350;Paneer Peshwai~350;Veg Peshwai~350;Veg Tawa Bhaji~380;Paneer Maharaja~340;Veg Maharaja~330;Veg Diwani Handi~350
+Dal Khajana|Dal Fry~150;Dal Tadka~180;Dal Kolhapuri~300;Dal Moglai~320;Dal Makhani~350
+Rice|Steam Rice~80/140;Jeera Rice~100/160;Biryani Rice~120/180;Veg Biryani~280;Veg Pulav~260;Greenpeas Pulav~280;Dal Khichadi~220;Curd Rice~240;Veg Hydrabadi Biryani~250;Paneer Pulav~280
+Veg Thali|Veg Thali (2 Chapati, Dal, Bhaji, Curd, Rice, Salad)~200;Veg Spl. Thali~250`;
+const M=[];{let id=1;RAW.split('\n').forEach(l=>{const[c,s]=l.split('|');s.split(';').forEach(x=>{const[n,p]=x.split('~'),ps=p.split('/');ps.forEach((v,k)=>M.push({id:id++,name:ps.length>1?n+(k?' (F)':' (H)'):n,cat:c,price:+v}))})})}
+const NVC=['Non Veg Soup','Non Veg Starter','Tandoor Special (Non Veg)','Egg Special','Chicken Curries','Mutton Curries','Raan Spl. Fish Food','Biryani Special','Thali Special'];
+M.forEach(m=>m.nv=NVC.includes(m.cat)||/chicken|mutton|egg|prawn|paya|kombadi/i.test(m.name));
+const cats=['All',...new Set(M.map(m=>m.cat))];
+let q='',vf='all',cat='All',cart={},note='',nm='';
+const $=s=>document.querySelector(s),inr=n=>'₹'+n.toLocaleString('en-IN');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function status(){const d=new Date(),m=d.getHours()*60+d.getMinutes(),o=(m>=660&&m<960)||m>=1140;$('#st').textContent=(o?'Open now':'Closed now')+' · 11 AM to 4 PM, 7 PM to 12 AM'}
+function ctl(){$('#vf').innerHTML=[['all','All'],['veg','Veg'],['nv','Non-veg']].map(([k,l])=>`<button class="chip ${vf===k?'on':''}" onclick="vf='${k}';ctl();draw()">${l}</button>`).join('');
+ $('#cf').innerHTML=cats.map(c=>`<button class="chip ${cat===c?'on':''}" onclick="cat=this.dataset.c;ctl();draw()" data-c="${esc(c)}">${esc(c)}</button>`).join('')}
+function btn(m){const n=cart[m.id];return n?`<div class="st"><button onclick="chg(${m.id},-1)">−</button>${n}<button onclick="chg(${m.id},1)">+</button></div>`:`<button class="add" onclick="chg(${m.id},1)">Add</button>`}
+function draw(){const l=M.filter(m=>(cat==='All'||m.cat===cat)&&(vf==='all'||(vf==='nv')===m.nv)&&m.name.toLowerCase().includes(q.toLowerCase()));let h='',last='';
+ l.forEach(m=>{if(m.cat!==last){h+=`<h2>${esc(m.cat)}</h2>`;last=m.cat}h+=`<div class="it"><div><i class="sq ${m.nv?'nv':''}"></i><b>${esc(m.name)}</b><small>${m.price?inr(m.price):'Market rate'}</small></div>${btn(m)}</div>`});
+ $('#list').innerHTML=h||'<p style="color:var(--mute)">No dishes match. Try another word or filter.</p>';bar()}
+function chg(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];draw();if($('#sheet').innerHTML)sheet()}
+function tot(){let n=0,t=0,mk=false;for(const id in cart){const m=M.find(x=>x.id==id);n+=cart[id];t+=m.price*cart[id];if(!m.price)mk=true}return{n,t,mk}}
+function bar(){const c=tot();$('#cb').innerHTML=c.n?`<div class="cart" onclick="sheet()"><span>${c.n} item${c.n>1?'s':''} · ${inr(c.t)}${c.mk?' + market rate':''}</span><span>View order</span></div>`:''}
+function msg(){const c=tot();let i=0,t='*Parcel order - Raanwada Family Restaurant*\n';if(nm)t+='Name: '+nm+'\n';t+='\n';
+ for(const id in cart){const m=M.find(x=>x.id==id);t+=(++i)+'. '+m.name+' x'+cart[id]+(m.price?' = '+inr(m.price*cart[id]):' (rate to confirm)')+'\n'}
+ t+='\nTotal: '+inr(c.t)+(c.mk?' + market-rate items':'')+' (GST as applicable)';if(note)t+='\nNote: '+note;return t}
+function sheet(){const c=tot();if(!c.n){$('#sheet').innerHTML='';return}
+ $('#sheet').innerHTML=`<div class="sheet" onclick="if(event.target===this)$('#sheet').innerHTML=''"><div class="sh"><h3>Your parcel order</h3>
+ ${Object.keys(cart).map(id=>{const m=M.find(x=>x.id==id);return `<div class="row"><span>${esc(m.name)}<small style="display:block;color:var(--mute)">${m.price?inr(m.price*cart[id]):'Market rate'}</small></span>${btn(m)}</div>`}).join('')}
+ <div class="row"><b>Total</b><b>${inr(c.t)}${c.mk?' + market rate':''}</b></div>
+ <input placeholder="Your name" value="${esc(nm)}" oninput="nm=this.value" style="margin-top:10px">
+ <textarea rows="2" placeholder="Note (less spicy, pickup time...)" oninput="note=this.value" style="margin-top:8px">${esc(note)}</textarea>
+ <a class="send" id="wa" href="#" target="_blank" rel="noopener" onclick="this.href='https://wa.me/${WA}?text='+encodeURIComponent(msg())">Send order on WhatsApp</a>
+ <p style="color:var(--mute);font-size:13px">WhatsApp opens with your order. Tap send to confirm with the restaurant.</p></div></div>`}
+function qrPage(){document.body.innerHTML='<div class="wrap" style="padding-top:20px"><h2>QR code for tables</h2><p>Paste the shared link of this menu page, then print the code.</p><input id="u" placeholder="https://..."><div id="qr" style="margin:16px auto;width:220px;background:#fff;padding:10px"></div><p style="color:var(--mute)">Tip: print it on A5 paper and laminate it.</p></div>';
+ const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';document.head.appendChild(s);
+ $('#u').oninput=e=>{$('#qr').innerHTML='';if(e.target.value.trim()&&window.QRCode)new QRCode($('#qr'),{text:e.target.value.trim(),width:200,height:200})}}
+if(location.hash==='#qr')qrPage();else{status();ctl();draw()}
+</script></body></html>
